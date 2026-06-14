@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gacha MLBB</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121214;
+            color: #e2e8f0;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: #1a1a24;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.7);
+            border: 1px solid #2d2d3d;
+        }
+        h1 {
+            color: #f59e0b;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .btn-container {
+            margin: 25px 0;
+        }
+        button {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #121214;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4);
+        }
+        /* Style Khusus Tombol Restart */
+        button.btn-restart {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+        }
+        button.btn-restart:hover {
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        #result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #111118;
+            border-radius: 12px;
+            min-height: 120px;
+            text-align: left;
+            border: 1px solid #232333;
+        }
+        ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        li {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        /* Style Warna Kelangkaan Item Petualang */
+        .ssr { color: #f59e0b; font-weight: bold; text-shadow: 0 0 12px #f59e0b; }
+        .sr { color: #a855f7; font-weight: bold; text-shadow: 0 0 8px #a855f7; }
+        .r { color: #3b82f6; font-weight: bold; }
+        
+        .rekap {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #2d2d3d;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚔️ GACHA MLBB ⚔️</h1>
+    <div class="subtitle">Selamat datang, cabotel.  dapatkan draft terbaik Anda! dan turunkan bintang Anda!</div>
+    
+    <div class="btn-container">
+        <button onclick="gacha(3)">Mulai Gacha</button>
+        <button onclick="restartGacha()" class="btn-restart">🔄 Restart Gacha</button>
+    </div>
+
+    <h3>🎒 Hasil Tas Gacha:</h3>
+    <div id="result-box">
+        <p id="placeholder-text" style="color: #64748b; text-align: center; margin: 30px 0;">Belum ada petualang yang dipanggil...</p>
+    </div>
+</div>
+
+<script>
+    // Pool Item Gacha Tematik Petualang
+    const poolSSR = ["MIYA","SABER", "ALICE","NANA","TIGREAL","ALUCARD","KARINA","AKAI","FRANCO", "BANE","BRUNO","CLINT","RAFAELA","EUDORA","ZILONG","FANNY","LAYLA","MINOTAUR","LOLITA","HAYABUSA","FREYA","GORD","NATALIA","KAGURA","CHOU","SUN","ALPHA","RUBY","YI SUN SHIN","MOSKOV","JHONSON","CYCLOPS","ESTES","HILDA","AURORA","LAPU-LAPU","VEXANA","ROGER","KARRIE","GATOTKACA","HARLEY","IRITHEL","ARGUS","ODETTE","LANCELOT","DIGGIE","HYLOS","ZHASK","HELCURT","PARSHA","LESLEY","JAWHEAD","ANGELA","GUSION","VALIR","MARTIS","URANUS","HANABI","CHANGE","KAJA","SELENA","ALDOUS","CLAUDE","VALE","LEOMORD","LUNOX","HANZO","BELERICK","KIMMY","THAMUZ","HARRITH","MINSITTHAR","KADITA","FARAMIS","BADANG","KHUFRA","GRANGER","GUINIVERE","ESMERALDA","TERIZLA","X-BORG","LING","DYRROTH","LYLIA","BAXIA","MASHA","WAN-WAN","SILVANA","CECILLION","CARMILA","ATLAS","POPOL-KUPA","YU ZHONG","LUO YI","BENNEDETA","KHALLED","BARATS","BRODY","YVE","MATHILDA","PAQUITO","GLOO","BEATRIX","PHOVEUS","NATAN","AULUS","AAMON","VALENTINA","EDITH","FLORYN","YIN","MELISSA","XAVIER","JULIAN","FREDRIN","JOY","NOVARIA","ARLOT","IXIA","NOLAN","CICI","CHIP","ZHUXIN","SUYOU","LUKAS","KALEA","ZETIAN","OBSIDIA","SORA","MARCEL"]
+    const poolSR = ["ROAM","EXP","GOLD","MID","JUNGLE"];
+    const poolR = ["REVITALIZE","EXECUTE","ARRIVAL","RETRIBUTION","PURIFY","PETRIFY","FLAMESHOT","SPRINT","FLICKER","AEGIS","INSPIRE"
+]; 
+    // Variabel global untuk merekam total tarikan Paduka Raja
+    let totalTarikan = 0;
+
+    // Fungsi acak normal untuk tarikan ke-4 dan seterusnya
+    function gachaAcakNormal() {
+        const peluang = Math.floor(Math.random() * 100) + 1; // Angka acak 1-100
+        
+        if (peluang <= 5) { // Peluang SSR 5%
+            const item = poolSSR[Math.floor(Math.random() * poolSSR.length)];
+            return `<span class="ssr">✨ [SSR] ${item}</span>`;
+        } else if (peluang <= 25) { // Peluang SR 20%
+            const item = poolSR[Math.floor(Math.random() * poolSR.length)];
+            return `<span class="sr">🌟 [SR] ${item}</span>`;
+        } else { // Peluang R 75%
+            const item = poolR[Math.floor(Math.random() * poolR.length)];
+            return `<span class="r">⚔️ [R] ${item}</span>`;
+        }
+    }
+
+    // Fungsi utama sistem gacha
+    function gacha(jumlah) {
+        const resultBox = document.getElementById("result-box");
+        let htmlDaftar = "<ol>";
+        
+        let hitungSSR = 0, hitungSR = 0, hitungR = 0;
+
+        for (let i = 0; i < jumlah; i++) {
+            totalTarikan++; // Naikkan jumlah tarikan akun
+            let hasilItem = "";
+
+            // --- SISTEM URUTAN PASTI PADUKA RAJA ---
+            if (totalTarikan === 1) {
+                const item = poolSSR[Math.floor(Math.random() * poolSSR.length)];
+                hasilItem = `<span class="ssr">✨ [HERO] ${item} <small></small></span>`;
+            } 
+            else if (totalTarikan === 2) {
+                const item = poolSR[Math.floor(Math.random() * poolSR.length)];
+                hasilItem = `<span class="sr">🌟 [LANE] ${item} <small></small></span>`;
+            } 
+            else if (totalTarikan === 3) {
+                const item = poolR[Math.floor(Math.random() * poolR.length)];
+                hasilItem = `<span class="r">⚔️ [SPELL] ${item} <small></small></span>`;
+            } 
+            // ---------------------------------------
+
+            if (hasilItem.includes("SSR")) hitungSSR++;
+            else if (hasilItem.includes("SR")) hitungSR++;
+            else hitungR++;
+
+            htmlDaftar += `<li>${hasilItem}</li>`;
+        }
+
+        htmlDaftar += "</ol>";
+
+        if (jumlah > 1) {
+            htmlDaftar += `
+                <div class="rekap">
+                    <strong>📊 RETRIBUTION MENYESUAIKAN LANE</strong> 
+                     
+                     
+                </div>`;
+        }
+
+        htmlDaftar += `<p style="font-size: 11px; color: #4b5563; margin-top: 10px; text-align: right;">Total Gacha Akun: ${totalTarikan} kali</p>`;
+
+        resultBox.innerHTML = htmlDaftar;
+    }
+
+    // --- FUNGSI BARU: RESTART GACHA ---
+    function restartGacha() {
+        // Reset hitungan tarikan kembali ke 0
+        totalTarikan = 0;
+        
+        // Kembalikan tampilan kotak hasil seperti semula
+        const resultBox = document.getElementById("result-box");
+        resultBox.innerHTML = `<p id="placeholder-text" style="color: #64748b; text-align: center; margin: 30px 0;">Sistem di-reset! Silakan panggil petualang baru...</p>`;
+        
+    }
+</script>
+
+</body>
+</html>
